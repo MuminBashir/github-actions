@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 jobs:
-  Build:
+  BUILD:
     runs-on: ubuntu-latest
 
     steps:
@@ -25,28 +25,6 @@ jobs:
 
       - name: Maven build
         run: mvn install
-
-  Testing:
-    runs-on: ubuntu-latest
-    needs: Build
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Run tests
-        run: mvn test
-
-      - name: Checkstyle
-        run: mvn checkstyle:checkstyle
-
-  Upload:
-    runs-on: ubuntu-latest
-    needs: Testing
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
 
       - name: Upload artifact
         if: github.ref == 'refs/heads/main'
@@ -59,9 +37,23 @@ jobs:
         if: failure()
         run: echo "Build or tests failed. Please check the logs."
 
+  TESTING:
+    runs-on: ubuntu-latest
+    needs: BUILD
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run tests
+        run: mvn test
+
+      - name: Checkstyle
+        run: mvn checkstyle:checkstyle
+
   SECURITY_SCAN:
     runs-on: ubuntu-latest
-    needs: Testing
+    needs: BUILD
 
     steps:
       - name: Checkout code
